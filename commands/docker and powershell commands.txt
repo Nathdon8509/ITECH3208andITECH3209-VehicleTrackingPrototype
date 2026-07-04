@@ -1,0 +1,35 @@
+Invoke-WebRequest -Uri "http://localhost/api/webhook/home_assistant_up_check" -Method POST -Body {'message': 'hello'} -ContentType "application/json"
+
+Invoke-WebRequest -Uri "http://localhost/api/webhook/test_webhook" -Method POST -Body (ConvertTo-Json @{ message = 'hello' }) -ContentType "application/json"
+
+
+docker commit 4743051fc71a  home_assistant_container/ha:version3
+
+
+
+scp main.py pi@192.168.0.131:/home/pi/webhook_system
+
+
+Invoke-WebRequest -Uri "http://192.168.0.131:8080/turn_on" -Method POST -Body (ConvertTo-Json @{ message = 'hello' }) -ContentType "application/json"
+
+Invoke-WebRequest -Uri "http://192.168.0.131:8080/turn_off" -Method POST -Body (ConvertTo-Json @{ message = 'hello' }) -ContentType "application/json"
+
+docker run -d \
+  --name home-assistant \
+  -v home-assistant-config:/config \
+  -p 8123:8123 \
+  --restart unless-stopped \
+  home-assistant-saved
+
+
+
+
+
+docker run --rm -v haaa_temp:/volume -v $(pwd):/backup alpine tar -czvf /backup/haaa_temp.tar.gz -C /volume .
+
+docker run --rm -v haaa_temp:/config -v (Get-Location):/backup alpine tar -czvf /backup/haaa_temp_backup.tar.gz -C /config .
+
+
+docker run --rm -v haaa_temp:/volume -v "${PWD}:/backup" alpine tar -czvf /backup/haaa_temp_backup.tar.gz -C /volume .
+
+scp main.py pi@raspberrypi:/home/pi/webhook_system

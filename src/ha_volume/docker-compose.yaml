@@ -1,0 +1,21 @@
+services:
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    volumes:
+      - /haaa_temp:/config
+    environment:
+      - TZ=America/New_York
+    ports:
+      - "80:8123"
+    restart: unless-stopped
+  hass-configurator:
+    container_name: hassconf
+    image: causticlab/hass-configurator-docker
+    restart: unless-stopped
+    ports:
+      - "3218:3218/tcp"
+    volumes:
+      - /haaa_temp:/config
+    depends_on:
+      - homeassistant

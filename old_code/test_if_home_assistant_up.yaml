@@ -1,0 +1,22 @@
+alias: home assistant up
+description: ""
+trigger:
+  - platform: webhook
+    allowed_methods:
+      - POST
+      - PUT
+    local_only: true
+    webhook_id: home_assistant_up_check
+condition: []
+action:
+  - data:
+      title: Webhook Triggered
+      message: "{{ trigger.json }}"
+    action: persistent_notification.create
+  - action: homeassistant.turn_on
+    metadata: {}
+    data: {}
+    target:
+      entity_id: automation.pi48hoursnotif
+mode: single
+

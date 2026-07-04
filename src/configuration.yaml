@@ -1,0 +1,69 @@
+
+# Loads default set of integrations. Do not remove.
+default_config:
+
+# Load frontend themes from the themes folder
+frontend:
+  themes: !include_dir_merge_named themes
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+# Example configuration.yaml entry
+input_boolean:
+  pi_checkin:
+    name: Raspberry Pi has checked in
+    icon: mdi:car
+  light_switch:
+    name: Raspberry Pi LED switch
+    icon: mdi:alarm-light
+input_button:
+  someone_is_home:
+    name: Some one is home
+    icon: mdi:car
+input_number:
+  room_temperature:
+    name: Room temperature
+    icon: mdi:car
+    min: -20
+    max: 100
+    initial: 0
+    step: 0.1
+rest_command:
+  send_webhook:
+    url: "http://192.168.0.131:8080/webhook"
+    method: POST
+    headers:
+      Content-Type: "application/json"
+    payload: '{"message": "Hello from Home Assistant!"}'
+    
+  someone_is_home:
+    url: "http://192.168.0.131:8080/someone_is_home"  # Update this URL as needed
+    method: POST
+    headers:
+      Content-Type: "application/json"
+    payload: '{"message": "someone is home!"}'
+  turn_on_led:
+    url: "http://192.168.0.131:8080/turn_on"  # Update this URL as needed
+    method: POST
+    headers:
+      Content-Type: "application/json"
+    payload: '{"message": "LED on!"}'
+  turn_off_led:
+    url: "http://192.168.0.131:8080/turn_off"  # Update this URL as needed
+    method: POST
+    headers:
+      Content-Type: "application/json"
+    payload: '{"message": "turn_off!"}'
+  request_led_status:
+    url: "http://localhost:8080/request_status"  # Update this URL as needed
+    method: POST
+    headers:
+      Content-Type: "application/json"
+    payload: '{"message": "LED status!"}'
+  request_room_temper:
+    url: "http://localhost:8080/request_temper"  # Update this URL as needed
+    method: POST
+    headers:
+      Content-Type: "application/json"
+    payload: '{"message": "room temper!"}'

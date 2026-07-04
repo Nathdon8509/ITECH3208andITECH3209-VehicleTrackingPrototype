@@ -1,0 +1,142 @@
+- id: '1728089841754'
+  alias: save_test
+  description: ''
+  triggers: []
+  conditions: []
+  actions:
+  - action: notify.persistent_notification
+    metadata: {}
+    data:
+      message: test
+  mode: single
+- id: '1728090394496'
+  alias: set_pi_checkin_true
+  description: ''
+  triggers:
+  - trigger: webhook
+    allowed_methods:
+    - POST
+    - PUT
+    local_only: true
+    webhook_id: checkin
+  conditions: []
+  actions:
+  - action: automation.turn_on
+    target: {}
+    data: {}
+  mode: single
+- id: '1728092070928'
+  alias: alert_of_missing_pi
+  description: ''
+  triggers:
+  - trigger: time
+    at: '12:00:00'
+  conditions:
+  - condition: state
+    entity_id: input_boolean.pi_checkin
+    state: 'off'
+    for:
+      hours: 48
+      minutes: 0
+      seconds: 0
+  actions:
+  - action: persistent_notification.create
+    metadata: {}
+    data:
+      message: Raspberry Pi has not checked in for 48 hours
+  mode: single
+- id: '1728092131727'
+  alias: turn_off_pi_checkin_helper
+  description: ''
+  triggers:
+  - trigger: time
+    at: '12:01:00'
+  conditions: []
+  actions:
+  - action: input_boolean.turn_off
+    metadata: {}
+    data: {}
+    target:
+      entity_id: input_boolean.pi_checkin
+  mode: single
+- id: '1728093171178'
+  alias: flash_light_someone_is_home
+  description: ''
+  triggers:
+  - trigger: webhook
+    allowed_methods:
+    - POST
+    - PUT
+    local_only: true
+    webhook_id: someone_is_home
+  - trigger: state
+    entity_id:
+    - input_button.someone_is_home
+  conditions: []
+  actions:
+  - action: rest_command.someone_is_home
+    data: {}
+  mode: single
+- id: '1728353468383'
+  alias: request_room_temper
+  description: ''
+  triggers:
+  - trigger: time_pattern
+    hours: '1'
+  conditions: []
+  actions:
+  - action: rest_command.request_room_temper
+    data: {}
+  mode: single
+- id: '1728354741886'
+  alias: set_room_temper
+  description: ''
+  triggers:
+  - allowed_methods:
+    - POST
+    - PUT
+    local_only: true
+    webhook_id: set_room_temper
+    trigger: webhook
+  conditions: []
+  actions:
+  - action: persistent_notification.create
+    metadata: {}
+    data:
+      title: Webhook Triggered
+      message: '{{ trigger.json.room_temper }}'
+      notification_id: set_room_temper
+  - action: input_number.set_value
+    target:
+      entity_id: input_number.room_temperature
+    data:
+      value: '{{ trigger.json.room_temper }}'
+  mode: single
+- id: '1728431559371'
+  alias: turn_on_led
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - input_boolean.light_switch
+    from:
+    to: 'on'
+  conditions: []
+  actions:
+  - action: rest_command.turn_on_led
+    data: {}
+  mode: single
+- id: '1728431648973'
+  alias: turn_off_led
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - input_boolean.light_switch
+    from: 'on'
+    to: 'off'
+  conditions: []
+  actions:
+  - action: rest_command.turn_off_led
+    data: {}
+  mode: single
